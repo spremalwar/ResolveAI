@@ -1,0 +1,38 @@
+text,guide
+VPN 809 timeout from hotel,VPN-809
+Remote tunnel connection failing,VPN-809
+wifi disconnect every ten minutes,NET-02
+wireless internet unstable in office,NET-02
+outgoing email pending since noon,MAIL-01
+Outlook stuck in outbox,MAIL-01
+incoming mail is delayed today,MAIL-02
+No delivery in my inbox,MAIL-02
+blocked login after password attempts,ACC-01
+account locked this afternoon,ACC-01
+MFA verification prompt missing,MFA-01
+no authenticator notification on phone,MFA-01
+hdmi monitor has blank screen,HW-01
+external display shows no signal,HW-01
+print jobs waiting in queue,HW-02
+printer remains offline,HW-02
+excel workbook freezes today,SW-01
+spreadsheet hangs after opening,SW-01
+package installation failed with 1603,SW-02
+installer setup fails again,SW-02
+coffee machine leaking,
+it broke again,
+payroll discrepancy,
+headset crackles,
+vpn,
+cloud quota exceeded,
+calendar not syncing,
+not a VPN issue printer offline,
+VPN error 809 and setup error 1603,
+phishing email stuck in outbox,
+Inbox shows nothing since yesterday,MAIL-02
+My second monitor went dark,HW-01
+Gateway unreachable when working remotely,VPN-809
+Spreadsheet closes every time I save,SW-01
+No phone approval requests arrive,MFA-01
+Office printer looks fine but the VPN tunnel is broken,
+VPN error 809 was resolved yesterday now payroll is incorrect,

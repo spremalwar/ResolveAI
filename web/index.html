@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ResolveAI · Support desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#152841;font:15px/1.5 system-ui}header{background:#10233a;color:white;padding:19px 5%;display:flex;align-items:center;gap:12px}header b{font-size:22px;letter-spacing:-1px}header i{background:#54e0bc;color:#103849;font:bold 24px system-ui;padding:1px 9px;border-radius:10px}#status{margin-left:auto;font-size:13px;color:#99edd8}main{max-width:1160px;margin:auto;padding:32px 22px}h1{font-size:32px;letter-spacing:-1px;margin:0}p{margin:5px 0 18px;color:#536477}section{display:grid;grid-template-columns:1fr 1fr;gap:20px}article{background:white;border:1px solid #dae2ea;padding:24px;border-radius:18px;box-shadow:0 5px 18px #172e4906;min-width:0}h2{font-size:19px;margin:0 0 14px}button,select,textarea,input{font:inherit;max-width:100%}select,textarea{border:1px solid #bfccda;border-radius:9px;padding:10px;width:100%;color:inherit;background:white}textarea{resize:vertical;min-height:114px}button{cursor:pointer;padding:7px 12px;border-radius:9px;border:1px solid #cfdde5;background:white;color:#16576a;font-weight:600;font-size:13px}button:hover{background:#e1f8f3}button:disabled{opacity:.5}label{display:block;font-weight:600;font-size:13px;margin:15px 0 6px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#go{width:100%;color:white;background:#076f63;padding:13px;margin-top:18px;font-size:15px}#version{width:auto;font-size:13px}small{color:#586e81}#result{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef7f6;padding:18px;border-radius:12px;margin:15px 0}summary{cursor:pointer;font-weight:600;padding:10px 0}details{border-bottom:1px solid #dce5ee}#history{margin-top:20px;overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:14px}th,td{padding:9px;border-bottom:1px solid #e4edf3}#error{color:#9b301b}#metrics{color:#09685c;font-weight:600}.tag{color:#087463;letter-spacing:1.5px;font:bold 12px monospace} @media(max-width:760px){section{grid-template-columns:1fr}article{padding:16px}h1{font-size:25px}#status{font-size:11px}}
+</style>
+<header><i>R</i><b>ResolveAI</b><span id="status">Local desk</span></header>
+<main><div class="tag">ANALYST WORKSPACE</div><h1>Ticket triage</h1><p>Find a troubleshooting guide and review the proposed next step. Use synthetic examples only.</p>
+<style>
+#guide{margin:18px 0;padding:20px;background:#102c45;color:white;border-radius:16px}
+#guide p{color:#e0edf8;margin:8px 0 14px}#guide h2{margin:4px 0}#step{color:#75ebcf;font:600 12px monospace}#next{background:#64e1c2;color:#123b3c}#hide{background:transparent;color:white}#guide button{font-size:14px}#guide progress{accent-color:#51e3ba;width:130px;height:9px}
+.focused{outline:3px solid #14a98c;outline-offset:4px}#controls{margin-bottom:12px}
+</style>
+<div id="controls" class="row"><button id="tour">Guided demo</button><button id="gitguide">Publish on GitHub</button></div>
+<div id="guide">
+<div class="row"><span id="step"></span><progress id="bar"></progress></div><h2 id="topic"></h2><p id="lesson"></p>
+<div class="row"><button id="back">Back</button><button id="next">Next</button><button id="hide">Close tour</button></div></div>
+<section><article><h2>New incident</h2><div class="row" id="samples"></div>
+<label for="text">Description and confirmed error text</label><textarea id="text" maxlength="3000" placeholder="Which application failed? What did the user see?"></textarea>
+<label for="image">Screenshot · optional, PNG or JPEG up to 3 MB</label><input type="file" id="image" accept="image/png,image/jpeg"><br><small id="ocr">Check extracted text before submitting.</small>
+<label for="impact">Confirmed impact</label><select id="impact"><option value="single">One person</option><option value="team">Multiple team members</option><option value="outage">Widespread outage</option></select>
+<label class="row"><input type="checkbox" id="llm"> Draft with local Ollama <select id="version" aria-label="Prompt"><option>v1</option><option>v2</option></select></label>
+<small>Leave unchecked to quote the guide directly.</small>
+<button id="go">Analyse incident →</button><div role="alert" id="error"></div></article>
+<article><h2 id="heading">Analyst review</h2><div id="meta" class="tag">AWAITING INPUT</div>
+<div id="result">Choose a sample or describe an incident. Review the queue, impact and source here before taking action.</div>
+<small id="why">ResolveAI never sends a response or changes a device.</small>
+<div id="evidence"></div><div id="feedback" hidden><p>Was this decision useful?</p><button id="yes">Helpful</button> <button id="no">Needs work</button> <small id="saved"></small></div>
+</article></section><article id="history"><h2>Recent decisions</h2><p id="metrics"></p><table><thead><tr><th>ID</th><th>UTC</th><th>Queue</th><th>Priority</th><th>Action</th><th>Source</th><th>Mode</th><th>Time</th><th>Rating</th></tr></thead><tbody id="rows"></tbody></table></article></main>
+<script>
+const el=id=>document.getElementById(id), show=(id,s)=>el(id).textContent=s;
+let last;
+async function post(path,data={}){
+ const res=await fetch('/'+path,{method:'POST',headers:{'X-Resolve':'1'},body:data instanceof File?data:JSON.stringify(data)});
+ const d=await res.json();if(!res.ok)throw Error(d.error||d.detail);return d
+}
+function fail(e){show('error',e.message)}
+async function refresh(){
+ const d=await post('history'),a=d.rows,n=a.length,r=a.filter(x=>x.action==='review').length;
+ show('status',(d.graph?'LangGraph':'Local Python')+'  /  OCR '+(d.ocr?'detected':'optional'));
+ show('metrics',n+' latest  ·  '+(n-r)+' drafts  ·  '+r+' for review  ·  '+a.filter(x=>x.helpful===1).length+' helpful ratings');
+ el('rows').replaceChildren();
+ for(let x of a){let row=el('rows').insertRow();for(let y of [x.id,x.created,x.queue,x.priority,x.action,x.source||'—',x.mode,x.ms+' ms',x.helpful==null?'—':x.helpful?'Yes':'No'])row.insertCell().textContent=y}
+}
+for(let [name,text,scope] of [['VPN','VPN error 809 at home'],['Email','Outlook email stuck in outbox'],['Unknown','Coffee machine leaking'],['Outage','WiFi disconnect across all floors','outage']]){
+ let b=document.createElement('button');b.textContent=name;b.onclick=()=>{el('text').value=text;el('impact').value=scope||'single';el('image').value=''};el('samples').append(b)
+}
+el('image').onchange=async e=>{
+ let file=e.target.files[0];if(!file)return;
+ show('error','');el('go').disabled=true;
+ try{if(file.size>3000000)throw Error('File too large');let d=await post('ocr',file);if(!d.text)throw Error('No text found');el('text').value=(el('text').value+' '+d.text).trim();show('ocr','Check OCR digits and remove any personal data.')}catch(e){fail(e)}finally{el('go').disabled=false}
+}
+el('go').onclick=async()=>{
+ show('error','');el('go').disabled=true;el('feedback').hidden=true;show('heading','Checking incident…');show('meta','');show('result','');show('why','');el('evidence').replaceChildren();
+ try{
+ const text=el('text').value;
+ let d=await post('triage',{text,impact:el('impact').value,llm:el('llm').checked,version:el('version').value});
+ last=d.id;show('heading','#'+last+' · '+d.queue+' · '+d.priority);show('meta',d.mode.toUpperCase()+'  /  '+(d.source||'ESCALATE'));
+ show('result',d.answer);show('why',d.reason+' · '+text.slice(0,90));
+ for(let g of d.hits){
+ let box=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');
+ s.textContent=g.id+' · '+g.title+' · '+g.score.toFixed(3);
+ p.textContent='Matched terms: '+(g.matches.join(', ')||'none')+'. '+g.check+' '+g.escalate;
+ box.append(s,p);box.open=g.id===d.source;el('evidence').append(box)}
+ el('feedback').hidden=false;show('saved','');await refresh()
+ }catch(e){show('heading','Check your input');fail(e)}finally{el('go').disabled=false}
+}
+for(let id of ['yes','no'])el(id).onclick=async()=>{try{await post('rate',{id:last,helpful:id==='yes'});show('saved','Saved');await refresh()}catch(e){fail(e)}};
+refresh().catch(fail)
+</script><script>
+const demo=[
+['Start with one ticket','Choose VPN below. The sample describes a tunnel connection failure with code 809. Leave impact at One person and Ollama unchecked for this first run.','samples'],
+['Route the ticket','Click Analyse incident. The classifier uses word counts to suggest Network. The impact rule assigns P3 because only one person is affected.','go'],
+['Read the evidence','Expand VPN-809. Search ranks the terms against ten guides. The decimal is cosine similarity, not a probability. Check the advice against the source before clicking Helpful.','evidence'],
+['Try a screenshot','Clear the description. Use Choose file and select ResolveAI → data → example.png in your installation. Check 809 for recognition errors, then analyse. If OCR is unavailable, type VPN error 809.','image'],
+['Generate a draft','Select VPN. Enable Draft with local Ollama and click Analyse. Compare the note to the cited guide. Switch from v1 to v2 and try again. The first model load can take time. Manual review means the answer could not be verified.','llm'],
+['Test the limits','Choose Unknown and analyse. Weak evidence leads to manual review. Then try Outage. The P1 rule skips search and generation. No message is sent to anyone.','samples'],
+['Check the history','Scroll to Recent decisions. Look for the rating and the P1 handoff. Only metadata is stored in SQLite. You can repeat the demo or open the GitHub guide.','history']
+];
+const publishSteps=[
+['Check the project','In the installation folder open ResolveAI and review README.md and the synthetic data. The automatic helper publishes the original application and documentation only. For your own changes follow docs/OPERATIONS.md.'],
+['Start the helper','Return to the ResolveAI control centre window. The GitHub panel sits below the progress bar. It verifies a fixed list of original project files. There is no need to type Git commands.'],
+['Choose a name and sign in','Enter an unused repository name, click Publish to GitHub and follow the device sign-in instructions. Only enter the code on github.com/login/device. Never paste your password or token in this app.'],
+['Confirm the private upload','Check the destination account and name. Select Yes only when ready. The helper creates a new private repository, commits and pushes the snapshot, then opens GitHub. Select No to cancel.'],
+['Verify and share','Check README, docs and tests on GitHub. No large binaries or runtime data should appear. Invite your friend through the private repository settings. Keep the project private until you review what you want to share.']
+];
+let sequence=demo,position=0;
+function displayGuide(){
+ document.querySelectorAll('.focused').forEach(n=>n.classList.remove('focused'));
+ el('guide').hidden=position>=sequence.length;
+ if(el('guide').hidden)return;
+ let [title,copy,focus]=sequence[position];
+ show('topic',title);show('lesson',copy);
+ show('step',(sequence===demo?'PROJECT TOUR':'GITHUB')+'  '+(position+1)+' / '+sequence.length);
+ el('bar').max=sequence.length;el('bar').value=position+1;
+ el('back').disabled=position===0;show('next',position===sequence.length-1?'Finish':'Next →');
+ if(focus)el(focus).classList.add('focused')
+}
+el('tour').onclick=()=>{sequence=demo;position=0;displayGuide()};
+el('gitguide').onclick=()=>{sequence=publishSteps;position=0;displayGuide()};
+el('next').onclick=()=>{position++;displayGuide()};
+el('back').onclick=()=>{position--;displayGuide()};
+el('hide').onclick=()=>{position=sequence.length;displayGuide()};
+displayGuide()
+</script>
+</html>

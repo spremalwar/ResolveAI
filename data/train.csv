@@ -1,0 +1,31 @@
+queue,text
+Network,vpn connection timeout error 809
+Network,wireless wifi disconnect drops
+Network,remote vpn tunnel unavailable
+Network,unstable internet router connection
+Network,wifi network keeps disconnecting
+Network,cannot connect vpn from home
+Account,account locked password attempts
+Account,mfa prompt missing
+Account,login blocked account lockout
+Account,authenticator notification missing
+Account,verification code otp absent
+Account,sign in password locked
+Email,outlook email stuck outbox
+Email,incoming mail delayed
+Email,cannot send outgoing email
+Email,inbox receive mail late
+Email,sending pending outlook messages
+Email,missing email delivery inbox
+Software,excel freezes opening workbook
+Software,software installer error 1603
+Software,spreadsheet application crash
+Software,failed installation package
+Software,excel hangs and freezes
+Software,installer setup fails
+Hardware,external monitor no signal
+Hardware,printer offline print queue
+Hardware,blank screen hdmi display
+Hardware,printer jobs stuck printing
+Hardware,monitor screen black
+Hardware,printer spooler paper

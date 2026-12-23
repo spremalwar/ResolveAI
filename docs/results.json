@@ -1,0 +1,50 @@
+{
+  "counts": {
+    "supported": 25,
+    "queue_correct": 23,
+    "hit_at_3": 24,
+    "correct_drafts": 20,
+    "drafts": 21,
+    "unsupported": 12,
+    "correct_reviews": 11,
+    "macro_f1": 0.9374
+  },
+  "errors": [
+    [
+      "Inbox shows nothing since yesterday",
+      "MAIL-02",
+      "review",
+      "Insufficient guide evidence"
+    ],
+    [
+      "My second monitor went dark",
+      "HW-01",
+      "review",
+      "Insufficient guide evidence"
+    ],
+    [
+      "Gateway unreachable when working remotely",
+      "VPN-809",
+      "review",
+      "Insufficient guide evidence"
+    ],
+    [
+      "Spreadsheet closes every time I save",
+      "SW-01",
+      "review",
+      "Insufficient guide evidence"
+    ],
+    [
+      "No phone approval requests arrive",
+      "MFA-01",
+      "review",
+      "Insufficient guide evidence"
+    ],
+    [
+      "VPN error 809 was resolved yesterday now payroll is incorrect",
+      "review",
+      "VPN-809",
+      "Check the cited guide before sending"
+    ]
+  ]
+}

@@ -1,0 +1,11 @@
+id,queue,title,keywords,check,escalate
+VPN-809,Network,VPN timeout,vpn tunnel error 809 remote connection timeout,Check whether ordinary websites open and record the exact VPN error.,Refer repeated timeouts to network support with the time and affected location.
+NET-02,Network,Wi-Fi drops,wifi wireless disconnect drops unstable internet router,Compare connectivity on another device on the same Wi-Fi network.,Report shared drops to network support.
+MAIL-01,Email,Outgoing mail stuck,outlook outbox stuck sending send outgoing email pending,Inspect the outbox and note the size of the oldest pending message.,Refer persistent sending delays to messaging support.
+MAIL-02,Email,Incoming mail delayed,inbox receive incoming mail delayed missing delivery outlook,Compare the latest received message time in webmail and the desktop inbox.,Refer delivery gaps to messaging support.
+ACC-01,Account,Account locked,account locked lockout password attempts sign login blocked,Record the exact lockout message and the application name. Never share credentials.,Use the approved identity support channel for recovery.
+MFA-01,Account,Missing approval prompt,mfa otp authenticator notification verification code prompt missing,Check connectivity on the registered device. Do not approve unexpected requests.,Refer device registration changes to identity support.
+HW-01,Hardware,External display blank,monitor display blank screen hdmi external signal,Check which input the monitor displays and whether the laptop screen works.,Report persistent signal loss to device support.
+HW-02,Hardware,Printer queue stalled,printer printing print spooler queue offline paper jobs,Read the printer panel and check whether other jobs are waiting.,Report the device ID and panel message to device support.
+SW-01,Software,Spreadsheet freezes,excel spreadsheet workbook freeze freezes hangs crash crashing,Compare opening a blank workbook with opening the affected workbook.,Report repeatable freezes with the application version.
+SW-02,Software,Installer fails,install installation installer setup failed package 1603,Record the package name and installer error code from the approved software portal.,Refer installation failures to software support.

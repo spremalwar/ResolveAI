@@ -1,0 +1,11 @@
+.venv/
+.env*
+__pycache__/
+*.pyc
+runtime/
+*.db*
+mlruns/
+mlartifacts/
+.pytest_cache/
+.DS_Store
+.ruff_cache/

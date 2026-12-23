@@ -1,0 +1,20 @@
+ResolveAI | Read me first
+
+1. Extract the entire folder to a writable location outside your course project.
+2. Use Python 3.12. Double-click start.cmd on Windows or run python3 app.py on macOS/Linux.
+3. Visit http://127.0.0.1:8765 and try VPN > Analyse incident. Use Ctrl+C to stop.
+4. See ResolveAI_Handbook.pdf for the walkthrough, architecture and interviews.
+5. See docs/OPERATIONS.md for copyable commands, links and GitHub upload.
+6. The offline app quotes a matching guide. Install Ollama for generative AI and
+   Tesseract for screenshot text. Use synthetic examples only.
+
+Verification record
+Linux + Python 3.12. Core unit tests, synthetic evaluation, Chromium browser flow,
+Tesseract example, FastAPI/LangGraph draft and review, and scikit-learn comparison
+were exercised. Ollama tests use mocks. Live generation, Windows, macOS, Docker,
+MLflow and hosted CI are not verified here. No model weights, private data, local
+DB, virtual environment, credentials or Git history are bundled.
+
+Training checkpoint for the separate repository: Day 1, Step 6.7, Batch 1.
+Resume with tests/unit/test_settings.py and both Pytest outputs. This independent
+reference release uses its own simpler configuration and unittest tests.
